@@ -8,17 +8,14 @@ import { Presentation, Users, GraduationCap, Calendar, CheckCircle2, Clock, XCir
 import Link from 'next/link';
 
 const DEPARTMENTS = [
-  'Computer Science & Engineering',
-  'Electronics & Communication Engineering',
-  'Mechanical Engineering',
-  'Civil Engineering',
-  'Information Science & Engineering',
-  'Electrical & Electronics Engineering',
   'AI & Data Science',
   'AI & Machine Learning',
-  'MBA',
-  'MCA',
+  'Computer Science & Engineering',
+  'Electrical & Electronics Engineering',
+  'Electronics & Communication Engineering',
   'General / All Departments',
+  'MBA',
+  'Mechanical Engineering',
 ];
 
 const SESSION_TYPES = ['Alumni Talk', 'Technical Workshop', 'Career Guidance', '1-on-1 Mentoring'];

@@ -30,19 +30,23 @@ create policy "Admins can manage dept coordinators"
     )
   );
 
+delete from public.department_coordinators
+where department in (
+  'Civil Engineering',
+  'Information Science & Engineering',
+  'MCA'
+);
+
 insert into public.department_coordinators (department, coordinator_name, coordinator_email)
 values
-  ('Computer Science & Engineering', 'CSE Alumni Coordinator', 'alumni@sode-edu.in'),
-  ('Electronics & Communication Engineering', 'ECE Alumni Coordinator', 'alumni@sode-edu.in'),
-  ('Mechanical Engineering', 'ME Alumni Coordinator', 'alumni@sode-edu.in'),
-  ('Civil Engineering', 'Civil Alumni Coordinator', 'alumni@sode-edu.in'),
-  ('Information Science & Engineering', 'ISE Alumni Coordinator', 'alumni@sode-edu.in'),
-  ('Electrical & Electronics Engineering', 'EEE Alumni Coordinator', 'alumni@sode-edu.in'),
   ('AI & Data Science', 'AIDS Alumni Coordinator', 'alumni@sode-edu.in'),
   ('AI & Machine Learning', 'AIML Alumni Coordinator', 'alumni@sode-edu.in'),
+  ('Computer Science & Engineering', 'CSE Alumni Coordinator', 'alumni@sode-edu.in'),
+  ('Electrical & Electronics Engineering', 'EEE Alumni Coordinator', 'alumni@sode-edu.in'),
+  ('Electronics & Communication Engineering', 'ECE Alumni Coordinator', 'alumni@sode-edu.in'),
+  ('General / All Departments', 'Institutional Alumni Coordinator', 'alumni@sode-edu.in'),
   ('MBA', 'MBA Alumni Coordinator', 'alumni@sode-edu.in'),
-  ('MCA', 'MCA Alumni Coordinator', 'alumni@sode-edu.in'),
-  ('General / All Departments', 'Institutional Alumni Coordinator', 'alumni@sode-edu.in')
+  ('Mechanical Engineering', 'ME Alumni Coordinator', 'alumni@sode-edu.in')
 on conflict (department) do nothing;
 
 -- ── Alumni Session Requests ──────────────────────────────────
