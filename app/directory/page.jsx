@@ -4,8 +4,25 @@ import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../components/AuthContext';
 import FadeIn from '../../components/ui/FadeIn';
-import { Search, MapPin, Building2, GraduationCap, Linkedin, Users, X, Award } from 'lucide-react';
+import { Search, MapPin, Building2, GraduationCap, Linkedin, Users, X, Award, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+
+const DEFAULT_AVATARS = [
+  '/avatars/avatar-1.jpg',
+  '/avatars/avatar-2.jpg',
+  '/avatars/avatar-3.jpg',
+  '/avatars/avatar-4.jpg',
+];
+
+const PAGE_SIZE = 24;
+
+function getDefaultAvatar(name = '') {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  return DEFAULT_AVATARS[hash % DEFAULT_AVATARS.length];
+}
 
 export default function DirectoryPage() {
   const { user } = useAuth();
@@ -15,22 +32,47 @@ export default function DirectoryPage() {
   const [batchFilter, setBatchFilter] = useState('all');
   const [deptFilter, setDeptFilter] = useState('all');
   const [roleFilter, setRoleFilter] = useState('all');
+  const [page, setPage] = useState(0);
   const [selectedProfile, setSelectedProfile] = useState(null);
 
   useEffect(() => {
-    const fetchProfiles = async () => {
+    const fetchDirectory = async () => {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, full_name, department, batch, role, company, job_title, location, bio, avatar_url, linkedin_url, is_hall_of_fame')
-        .order('full_name', { ascending: true });
+      const [profRes, ybRes] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('id, full_name, department, batch, role, company, job_title, location, bio, avatar_url, linkedin_url, is_hall_of_fame')
+          .order('full_name', { ascending: true }),
+        supabase
+          .from('yearbook_entries')
+          .select('id, full_name, department, batch, company, job_title, location, linkedin_url, is_hall_of_fame')
+          .order('batch', { ascending: false })
+          .order('full_name', { ascending: true })
+          .limit(2000),
+      ]);
 
-      if (!error && data) {
-        setProfiles(data.filter((p) => p.full_name));
+      const merged = [];
+      const seen = new Set();
+
+      for (const p of profRes.data || []) {
+        if (!p.full_name) continue;
+        const key = `${p.full_name.trim().toLowerCase()}::${String(p.batch || '').trim()}`;
+        seen.add(key);
+        merged.push(p);
       }
+
+      for (const y of ybRes.data || []) {
+        if (!y.full_name) continue;
+        const key = `${y.full_name.trim().toLowerCase()}::${String(y.batch || '').trim()}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        merged.push({ ...y, role: 'alumni' });
+      }
+
+      setProfiles(merged);
       setLoading(false);
     };
-    fetchProfiles();
+    fetchDirectory();
   }, []);
 
   const batches = useMemo(() => {
@@ -61,11 +103,22 @@ export default function DirectoryPage() {
     });
   }, [profiles, search, batchFilter, deptFilter, roleFilter]);
 
+  useEffect(() => {
+    setPage(0);
+  }, [search, batchFilter, deptFilter, roleFilter]);
+
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const paginated = useMemo(
+    () => filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
+    [filtered, page]
+  );
+
   const resetFilters = () => {
     setSearch('');
     setBatchFilter('all');
     setDeptFilter('all');
     setRoleFilter('all');
+    setPage(0);
   };
 
   return (
@@ -113,7 +166,7 @@ export default function DirectoryPage() {
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
           <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 600 }}>
-            {loading ? 'Loading directory...' : `Showing ${filtered.length} of ${profiles.length} members`}
+            {loading ? 'Loading directory...' : `Showing ${paginated.length} of ${filtered.length} members`}
           </p>
           {(search || batchFilter !== 'all' || deptFilter !== 'all' || roleFilter !== 'all') && (
             <button onClick={resetFilters} style={{ background: 'none', border: 'none', color: 'var(--primary-color)', fontWeight: 700, cursor: 'pointer', fontSize: '0.88rem' }}>
@@ -136,104 +189,114 @@ export default function DirectoryPage() {
             <button onClick={resetFilters} className="btn-primary">Show All Members</button>
           </div>
         ) : (
-          <FadeIn className="dir-grid mt-6">
-            {filtered.map((person) => {
-              const initials = person.full_name
-                .split(' ')
-                .map((w) => w[0])
-                .join('')
-                .slice(0, 2)
-                .toUpperCase();
+          <>
+            <FadeIn className="dir-grid mt-6">
+              {paginated.map((person) => {
+                const avatarSrc = person.avatar_url || getDefaultAvatar(person.full_name);
 
-              return (
-                <div key={person.id} className="alumni-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                  <div>
-                    <div style={{ position: 'relative', width: '96px', height: '96px', margin: '0 auto 1.25rem auto' }}>
-                      {person.avatar_url ? (
+                return (
+                  <div key={person.id} className="alumni-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                    <div>
+                      <div style={{ position: 'relative', width: '96px', height: '96px', margin: '0 auto 1.25rem auto' }}>
                         <img
-                          src={person.avatar_url}
+                          src={avatarSrc}
                           alt={person.full_name}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%', border: '3px solid var(--secondary-color)' }}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%', border: '3px solid var(--secondary-color)', background: '#fff' }}
                         />
-                      ) : (
-                        <div style={{
-                          width: '100%', height: '100%', borderRadius: '50%',
-                          background: 'linear-gradient(135deg, var(--primary-color), var(--accent-dark))',
-                          color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: '1.75rem', fontWeight: 800, border: '3px solid var(--secondary-color)',
-                        }}>
-                          {initials}
-                        </div>
+                        {person.is_hall_of_fame && (
+                          <span title="Hall of Fame" style={{
+                            position: 'absolute', bottom: 0, right: 0,
+                            width: '28px', height: '28px', borderRadius: '50%',
+                            background: 'var(--secondary-color)', color: 'white',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            border: '2px solid white',
+                          }}>
+                            <Award size={14} />
+                          </span>
+                        )}
+                      </div>
+
+                      <h4 style={{ marginBottom: '0.25rem' }}>{person.full_name}</h4>
+                      <span className="role" style={{ textTransform: 'capitalize' }}>
+                        {person.role || 'Alumni'}{person.batch ? ` • Batch of ${person.batch}` : ''}
+                      </span>
+
+                      {person.department && (
+                        <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', marginTop: '0.5rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                          <GraduationCap size={15} /> {person.department}
+                        </p>
                       )}
-                      {person.is_hall_of_fame && (
-                        <span title="Hall of Fame" style={{
-                          position: 'absolute', bottom: 0, right: 0,
-                          width: '28px', height: '28px', borderRadius: '50%',
-                          background: 'var(--secondary-color)', color: 'white',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          border: '2px solid white',
-                        }}>
-                          <Award size={14} />
-                        </span>
+
+                      {(person.job_title || person.company) && (
+                        <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', marginTop: '0.35rem', color: 'var(--accent-dark)', fontSize: '0.88rem', fontWeight: 600 }}>
+                          <Building2 size={15} /> {[person.job_title, person.company].filter(Boolean).join(' at ')}
+                        </p>
+                      )}
+
+                      {person.location && (
+                        <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', marginTop: '0.35rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                          <MapPin size={15} /> {person.location}
+                        </p>
                       )}
                     </div>
 
-                    <h4 style={{ marginBottom: '0.25rem' }}>{person.full_name}</h4>
-                    <span className="role" style={{ textTransform: 'capitalize' }}>
-                      {person.role || 'Alumni'}{person.batch ? ` • Batch of ${person.batch}` : ''}
-                    </span>
-
-                    {person.department && (
-                      <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', marginTop: '0.5rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                        <GraduationCap size={15} /> {person.department}
-                      </p>
-                    )}
-
-                    {(person.job_title || person.company) && (
-                      <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', marginTop: '0.35rem', color: 'var(--accent-dark)', fontSize: '0.88rem', fontWeight: 600 }}>
-                        <Building2 size={15} /> {[person.job_title, person.company].filter(Boolean).join(' at ')}
-                      </p>
-                    )}
-
-                    {person.location && (
-                      <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', marginTop: '0.35rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                        <MapPin size={15} /> {person.location}
-                      </p>
-                    )}
-                  </div>
-
-                  <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1.25rem' }}>
-                    <button
-                      onClick={() => setSelectedProfile(person)}
-                      className="btn-outline"
-                      style={{ flex: 1, padding: '0.6rem 0.75rem', fontSize: '0.85rem' }}
-                    >
-                      View Profile
-                    </button>
-                    {person.linkedin_url ? (
-                      <a
-                        href={person.linkedin_url.startsWith('http') ? person.linkedin_url : `https://${person.linkedin_url}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-primary"
-                        style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '0.6rem 0.9rem', fontSize: '0.85rem', textDecoration: 'none' }}
+                    <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1.25rem' }}>
+                      <button
+                        onClick={() => setSelectedProfile(person)}
+                        className="btn-outline"
+                        style={{ flex: 1, padding: '0.6rem 0.75rem', fontSize: '0.85rem' }}
                       >
-                        <Linkedin size={15} /> Connect
-                      </a>
-                    ) : !user ? (
-                      <Link
-                        href="/login"
-                        className="btn-primary"
-                        style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0.6rem 0.9rem', fontSize: '0.85rem', textDecoration: 'none' }}
-                      >
-                        Connect
-                      </Link>
-                    ) : null}
+                        View Profile
+                      </button>
+                      {person.linkedin_url ? (
+                        <a
+                          href={person.linkedin_url.startsWith('http') ? person.linkedin_url : `https://${person.linkedin_url}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-primary"
+                          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '0.6rem 0.9rem', fontSize: '0.85rem', textDecoration: 'none' }}
+                        >
+                          <Linkedin size={15} /> Connect
+                        </a>
+                      ) : !user ? (
+                        <Link
+                          href="/login"
+                          className="btn-primary"
+                          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0.6rem 0.9rem', fontSize: '0.85rem', textDecoration: 'none' }}
+                        >
+                          Connect
+                        </Link>
+                      ) : null}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </FadeIn>
+                );
+              })}
+            </FadeIn>
+
+            {totalPages > 1 && (
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '2.5rem' }}>
+                <button
+                  onClick={() => { setPage((p) => Math.max(0, p - 1)); window.scrollTo({ top: 200, behavior: 'smooth' }); }}
+                  disabled={page === 0}
+                  className="btn-outline"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '0.6rem 1.2rem', opacity: page === 0 ? 0.5 : 1 }}
+                >
+                  <ChevronLeft size={16} /> Previous
+                </button>
+                <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+                  Page {page + 1} of {totalPages}
+                </span>
+                <button
+                  onClick={() => { setPage((p) => Math.min(totalPages - 1, p + 1)); window.scrollTo({ top: 200, behavior: 'smooth' }); }}
+                  disabled={page >= totalPages - 1}
+                  className="btn-outline"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '0.6rem 1.2rem', opacity: page >= totalPages - 1 ? 0.5 : 1 }}
+                >
+                  Next <ChevronRight size={16} />
+                </button>
+              </div>
+            )}
+          </>
         )}
       </section>
 
@@ -259,10 +322,19 @@ export default function DirectoryPage() {
               <X size={18} />
             </button>
 
-            <h3 style={{ margin: '0 0 0.25rem', fontSize: '1.4rem', color: 'var(--accent-dark)' }}>{selectedProfile.full_name}</h3>
-            <p style={{ margin: '0 0 1rem', color: 'var(--primary-color)', fontWeight: 700, fontSize: '0.9rem', textTransform: 'capitalize' }}>
-              {selectedProfile.role || 'Alumni'} {selectedProfile.batch ? `• Batch of ${selectedProfile.batch}` : ''} {selectedProfile.department ? `• ${selectedProfile.department}` : ''}
-            </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
+              <img
+                src={selectedProfile.avatar_url || getDefaultAvatar(selectedProfile.full_name)}
+                alt={selectedProfile.full_name}
+                style={{ width: '64px', height: '64px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--secondary-color)' }}
+              />
+              <div>
+                <h3 style={{ margin: '0 0 0.25rem', fontSize: '1.35rem', color: 'var(--accent-dark)' }}>{selectedProfile.full_name}</h3>
+                <p style={{ margin: 0, color: 'var(--primary-color)', fontWeight: 700, fontSize: '0.88rem', textTransform: 'capitalize' }}>
+                  {selectedProfile.role || 'Alumni'} {selectedProfile.batch ? `• Batch of ${selectedProfile.batch}` : ''} {selectedProfile.department ? `• ${selectedProfile.department}` : ''}
+                </p>
+              </div>
+            </div>
 
             {(selectedProfile.job_title || selectedProfile.company) && (
               <p style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '0 0 0.5rem', fontWeight: 600, color: 'var(--accent-dark)' }}>
