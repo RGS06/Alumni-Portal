@@ -1,0 +1,529 @@
+/* ============================================================
+   SMVITM Admin Panel — Material Design 3 (M3) Design System
+   ============================================================ */
+
+.admin-m3-shell {
+  --m3-primary: #7b1436;
+  --m3-primary-hover: #630f2b;
+  --m3-primary-container: rgba(123, 20, 54, 0.1);
+  --m3-secondary: #c59048;
+  --m3-secondary-container: rgba(197, 144, 72, 0.14);
+  --m3-surface: #f4f6fa;
+  --m3-surface-container: #ffffff;
+  --m3-surface-variant: #f0f3f9;
+  --m3-outline: #e2e8f0;
+  --m3-outline-strong: #cbd5e1;
+  --m3-on-surface: #0f172a;
+  --m3-on-surface-variant: #475569;
+  --m3-muted: #64748b;
+  --m3-danger: #dc2626;
+  --m3-danger-container: rgba(220, 38, 38, 0.1);
+  --m3-success: #16a34a;
+  --m3-success-container: rgba(22, 163, 74, 0.1);
+  --m3-elevation-1: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --m3-elevation-2: 0 4px 16px rgba(15, 23, 42, 0.06), 0 1px 4px rgba(15, 23, 42, 0.04);
+  --m3-elevation-3: 0 20px 50px rgba(15, 23, 42, 0.18);
+
+  display: flex;
+  min-height: 100vh;
+  background: var(--m3-surface);
+  color: var(--m3-on-surface);
+  font-family: var(--font-body), system-ui, -apple-system, sans-serif;
+}
+
+/* ── Navigation Drawer (Desktop & Mobile) ────────────────── */
+.m3-drawer {
+  width: 260px;
+  background: var(--m3-surface-container);
+  border-right: 1px solid var(--m3-outline);
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.22s cubic-bezier(0.2, 0, 0, 1), transform 0.22s cubic-bezier(0.2, 0, 0, 1);
+  overflow-x: hidden;
+}
+
+.m3-drawer.collapsed {
+  width: 80px;
+}
+
+.m3-drawer-header {
+  height: 64px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--m3-outline);
+  flex-shrink: 0;
+}
+
+.m3-drawer.collapsed .m3-drawer-header {
+  justify-content: center;
+  padding: 0;
+}
+
+.m3-drawer-nav {
+  flex: 1;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.m3-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  text-decoration: none;
+  color: var(--m3-on-surface-variant);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.m3-drawer.collapsed .m3-nav-item {
+  justify-content: center;
+  padding: 0;
+  width: 48px;
+  margin: 0 auto;
+}
+
+.m3-nav-item:hover {
+  background: var(--m3-surface-variant);
+  color: var(--m3-on-surface);
+}
+
+.m3-nav-item.active {
+  background: var(--m3-primary-container);
+  color: var(--m3-primary);
+  font-weight: 700;
+}
+
+.m3-drawer-footer {
+  padding: 12px;
+  border-top: 1px solid var(--m3-outline);
+}
+
+/* ── Main Content & Top App Bar ──────────────────────────── */
+.m3-main-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.m3-topbar {
+  height: 64px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--m3-outline);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.m3-page {
+  padding: 28px 32px 48px;
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.m3-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.m3-page-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--m3-on-surface);
+  line-height: 1.2;
+}
+
+.m3-page-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--m3-muted);
+}
+
+/* ── Cards & Surfaces ────────────────────────────────────── */
+.m3-card {
+  background: var(--m3-surface-container);
+  border: 1px solid var(--m3-outline);
+  border-radius: 20px;
+  box-shadow: var(--m3-elevation-1);
+  padding: 24px;
+}
+
+.m3-card-compact {
+  background: var(--m3-surface-container);
+  border: 1px solid var(--m3-outline);
+  border-radius: 16px;
+  box-shadow: var(--m3-elevation-1);
+  padding: 18px;
+}
+
+/* ── Material Buttons (Aligned & Uniform) ────────────────── */
+.m3-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.16s cubic-bezier(0.2, 0, 0, 1);
+  box-sizing: border-box;
+}
+
+.m3-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.m3-btn-sm {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 0.8rem;
+}
+
+.m3-btn-filled {
+  background: var(--m3-primary);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(123, 20, 54, 0.25);
+}
+
+.m3-btn-filled:hover:not(:disabled) {
+  background: var(--m3-primary-hover);
+  box-shadow: 0 4px 12px rgba(123, 20, 54, 0.28);
+}
+
+.m3-btn-tonal {
+  background: var(--m3-primary-container);
+  color: var(--m3-primary);
+}
+
+.m3-btn-tonal:hover:not(:disabled) {
+  background: rgba(123, 20, 54, 0.16);
+}
+
+.m3-btn-outlined {
+  background: var(--m3-surface-container);
+  border-color: var(--m3-outline-strong);
+  color: var(--m3-on-surface);
+}
+
+.m3-btn-outlined:hover:not(:disabled) {
+  background: var(--m3-surface-variant);
+}
+
+.m3-btn-danger {
+  background: var(--m3-danger-container);
+  color: var(--m3-danger);
+}
+
+.m3-btn-danger:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.16);
+}
+
+.m3-btn-danger-filled {
+  background: var(--m3-danger);
+  color: #ffffff;
+}
+
+.m3-btn-danger-filled:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.m3-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--m3-on-surface-variant);
+  cursor: pointer;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.m3-icon-btn:hover:not(:disabled) {
+  background: var(--m3-surface-variant);
+  color: var(--m3-on-surface);
+}
+
+.m3-icon-btn-outlined {
+  border-color: var(--m3-outline);
+  background: var(--m3-surface-container);
+}
+
+.m3-icon-btn-danger {
+  background: var(--m3-danger-container);
+  color: var(--m3-danger);
+}
+
+.m3-icon-btn-danger:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.18);
+  color: var(--m3-danger);
+}
+
+/* ── Segmented Controls / Filter Chips ───────────────────── */
+.m3-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--m3-surface-variant);
+  border: 1px solid var(--m3-outline);
+  border-radius: 9999px;
+}
+
+.m3-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: var(--m3-on-surface-variant);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.m3-seg-btn.active {
+  background: var(--m3-surface-container);
+  color: var(--m3-primary);
+  box-shadow: var(--m3-elevation-1);
+}
+
+/* ── Form Inputs ─────────────────────────────────────────── */
+.m3-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.m3-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--m3-on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.m3-input,
+.m3-select,
+.m3-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid var(--m3-outline-strong);
+  border-radius: 12px;
+  background: var(--m3-surface-container);
+  color: var(--m3-on-surface);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.m3-input,
+.m3-select {
+  height: 42px;
+}
+
+.m3-input:focus,
+.m3-select:focus,
+.m3-textarea:focus {
+  border-color: var(--m3-primary);
+  box-shadow: 0 0 0 3px var(--m3-primary-container);
+}
+
+/* ── Badges / Chips ──────────────────────────────────────── */
+.m3-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.m3-chip-primary {
+  background: var(--m3-primary-container);
+  color: var(--m3-primary);
+}
+
+.m3-chip-gold {
+  background: var(--m3-secondary-container);
+  color: #9a6b28;
+}
+
+.m3-chip-neutral {
+  background: var(--m3-surface-variant);
+  color: var(--m3-on-surface-variant);
+}
+
+/* ── Snackbar / Toast ────────────────────────────────────── */
+.m3-snackbar {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1200;
+  background: #1e293b;
+  color: #ffffff;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--m3-elevation-3);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ── Modal Backdrop & Dialog ─────────────────────────────── */
+.m3-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.m3-dialog {
+  background: var(--m3-surface-container);
+  border-radius: 24px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--m3-elevation-3);
+  border: 1px solid var(--m3-outline);
+}
+
+.m3-dialog-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--m3-outline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.m3-dialog-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.m3-dialog-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--m3-outline);
+  background: var(--m3-surface);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* ── Mobile Responsive Drawer & Topbar ───────────────────── */
+.m3-mobile-menu-btn {
+  display: none;
+}
+
+.m3-drawer-backdrop {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .m3-drawer {
+    transform: translateX(-100%);
+    width: 260px !important;
+  }
+
+  .m3-drawer.mobile-open {
+    transform: translateX(0);
+  }
+
+  .m3-drawer-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 250;
+  }
+
+  .m3-main-wrap {
+    margin-left: 0 !important;
+  }
+
+  .m3-mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .m3-desktop-collapse-btn {
+    display: none;
+  }
+
+  .m3-page {
+    padding: 20px 16px 40px;
+  }
+
+  .m3-topbar {
+    padding: 0 16px;
+  }
+}

@@ -892,40 +892,32 @@ export default function AdminYearbookPage() {
   };
 
   return (
-    <div style={{ padding:'2.5rem', maxWidth:'1100px' }}>
+    <div className="m3-page">
       <Toast msg={toast.msg} type={toast.type} />
 
       {/* Header */}
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'2rem', flexWrap:'wrap', gap:'1rem' }}>
+      <div className="m3-page-header">
         <div>
-          <h1 style={{ margin:0, fontSize:'1.8rem', color:'var(--accent-dark)' }}>Yearbook Management</h1>
-          <p style={{ margin:'4px 0 0', color:'var(--text-muted)', fontSize:'0.9rem' }}>Import from Excel, add manually, or edit Hall of Fame entries.</p>
+          <h1 className="m3-page-title">Yearbook Management</h1>
+          <p className="m3-page-subtitle">Import from Excel, add manually, or edit Hall of Fame entries.</p>
         </div>
-        <button onClick={() => setShowAdd(true)} style={{
-          display:'flex', alignItems:'center', gap:'8px', padding:'0.75rem 1.5rem',
-          borderRadius:'12px', border:'none', background:'var(--primary-color)', color:'white',
-          cursor:'pointer', fontWeight:700, fontSize:'0.9rem',
-        }}>
-          <UserPlus size={17}/> Add Manually
+        <button onClick={() => setShowAdd(true)} className="m3-btn m3-btn-filled">
+          <UserPlus size={16} /> Add Manually
         </button>
       </div>
 
       {/* Tabs */}
-      <div style={{ display:'inline-flex', background:'white', borderRadius:'14px', border:'1px solid var(--border-light)', padding:'4px', gap:'4px', marginBottom:'2rem' }}>
-        {[
-          ['import', FileSpreadsheet, 'Excel Import'],
-          ['entries', Users, 'Imported Entries'],
-        ].map(([tab, Icon, label]) => (
-          <button key={tab} onClick={() => setActiveTab(tab)} style={{
-            display:'flex', alignItems:'center', gap:'8px', padding:'9px 20px',
-            borderRadius:'10px', border:'none', cursor:'pointer',
-            background: activeTab===tab ? 'var(--primary-color)' : 'transparent',
-            color: activeTab===tab ? 'white' : 'var(--text-muted)',
-            fontWeight:700, fontSize:'0.88rem',
-          }}>
-            <Icon size={15}/>{label}
-          </button>
-        ))}
+      <div style={{ marginBottom: '20px' }}>
+        <div className="m3-segmented">
+          {[
+            ['import', FileSpreadsheet, 'Excel Import'],
+            ['entries', Users, 'Imported Entries'],
+          ].map(([tab, Icon, label]) => (
+            <button key={tab} onClick={() => setActiveTab(tab)} className={`m3-seg-btn ${activeTab === tab ? 'active' : ''}`}>
+              <Icon size={15} /> {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Tab Content */}

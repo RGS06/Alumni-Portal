@@ -54,63 +54,51 @@ export default function AdminSubmissionsPage() {
   };
 
   return (
-    <div style={{ padding: '2.5rem', maxWidth: '1100px' }}>
-      {toast && (
-        <div style={{
-          position: 'fixed', top: '1.5rem', right: '1.5rem', zIndex: 999,
-          background: 'var(--accent-dark)', color: 'white', padding: '12px 20px',
-          borderRadius: '12px', fontSize: '0.88rem', fontWeight: 600,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.2)',
-        }}>{toast}</div>
-      )}
+    <div className="m3-page">
+      {toast && <div className="m3-snackbar">{toast}</div>}
 
-      <div style={{ marginBottom: '2rem' }}>
-        <h1 style={{ margin: 0, fontSize: '1.8rem', color: 'var(--accent-dark)' }}>Submissions &amp; Listings</h1>
-        <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-          Review contact inquiries, Corpus Fund contribution pledges, and alumni job postings.
-        </p>
+      <div className="m3-page-header">
+        <div>
+          <h1 className="m3-page-title">Submissions &amp; Listings</h1>
+          <p className="m3-page-subtitle">Review contact inquiries, Corpus Fund contribution pledges, and alumni job postings.</p>
+        </div>
       </div>
 
-      {/* Tabs */}
-      <div style={{ display: 'inline-flex', flexWrap: 'wrap', background: 'white', borderRadius: '14px', border: '1px solid var(--border-light)', padding: '4px', gap: '4px', marginBottom: '1.5rem' }}>
-        {[
-          ['messages', Mail, `Contact Messages (${messages.length})`],
-          ['contributions', HandCoins, `Contributions (${contributions.length})`],
-          ['opportunities', Briefcase, `Opportunities (${opportunities.length})`],
-        ].map(([tab, Icon, label]) => (
-          <button key={tab} onClick={() => setActiveTab(tab)} style={{
-            display: 'flex', alignItems: 'center', gap: '8px', padding: '9px 18px',
-            borderRadius: '10px', border: 'none', cursor: 'pointer',
-            background: activeTab === tab ? 'var(--primary-color)' : 'transparent',
-            color: activeTab === tab ? 'white' : 'var(--text-muted)',
-            fontWeight: 700, fontSize: '0.86rem',
-          }}>
-            <Icon size={15} /> {label}
-          </button>
-        ))}
+      <div style={{ marginBottom: '20px' }}>
+        <div className="m3-segmented">
+          {[
+            ['messages', Mail, `Messages (${messages.length})`],
+            ['contributions', HandCoins, `Contributions (${contributions.length})`],
+            ['opportunities', Briefcase, `Opportunities (${opportunities.length})`],
+          ].map(([tab, Icon, label]) => (
+            <button key={tab} onClick={() => setActiveTab(tab)} className={`m3-seg-btn ${activeTab === tab ? 'active' : ''}`}>
+              <Icon size={15} /> {label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div style={{ background: 'white', borderRadius: '20px', padding: '1.5rem', border: '1px solid rgba(0,0,0,0.06)', boxShadow: '0 4px 20px rgba(0,0,0,0.04)' }}>
+      <div className="m3-card">
         {loading ? (
-          <p style={{ color: 'var(--text-muted)' }}>Loading...</p>
+          <p style={{ color: 'var(--m3-muted)' }}>Loading...</p>
         ) : activeTab === 'messages' ? (
           messages.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '2.5rem 0' }}>No contact messages yet.</p>
+            <p style={{ color: 'var(--m3-muted)', textAlign: 'center', padding: '2.5rem 0' }}>No contact messages yet.</p>
           ) : (
-            <div style={{ display: 'grid', gap: '0.9rem' }}>
+            <div style={{ display: 'grid', gap: '12px' }}>
               {messages.map((m) => (
-                <div key={m.id} style={{ padding: '1.1rem 1.25rem', border: '1px solid var(--border-light)', borderRadius: '14px', display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'flex-start' }}>
+                <div key={m.id} style={{ padding: '16px', border: '1px solid var(--m3-outline)', borderRadius: '14px', display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'flex-start' }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.4rem' }}>
-                      <strong style={{ color: 'var(--accent-dark)' }}>{m.name}</strong>
-                      <a href={`mailto:${m.email}`} style={{ fontSize: '0.85rem', color: 'var(--primary-color)', textDecoration: 'none' }}>{m.email}</a>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                      <strong style={{ color: 'var(--m3-on-surface)' }}>{m.name}</strong>
+                      <a href={`mailto:${m.email}`} style={{ fontSize: '0.84rem', color: 'var(--m3-primary)', textDecoration: 'none', fontWeight: 600 }}>{m.email}</a>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--m3-muted)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                         <Calendar size={12} /> {new Date(m.created_at).toLocaleDateString()}
                       </span>
                     </div>
-                    <p style={{ margin: 0, color: 'var(--text-body)', fontSize: '0.92rem', lineHeight: 1.5 }}>{m.message}</p>
+                    <p style={{ margin: 0, color: 'var(--m3-on-surface-variant)', fontSize: '0.9rem', lineHeight: 1.5 }}>{m.message}</p>
                   </div>
-                  <button onClick={() => handleDeleteMessage(m.id)} style={{ background: 'rgba(220,38,38,0.08)', color: '#dc2626', border: 'none', borderRadius: '8px', padding: '0.5rem', cursor: 'pointer' }}>
+                  <button onClick={() => handleDeleteMessage(m.id)} className="m3-icon-btn m3-icon-btn-danger" title="Delete message">
                     <Trash2 size={15} />
                   </button>
                 </div>
@@ -119,41 +107,41 @@ export default function AdminSubmissionsPage() {
           )
         ) : activeTab === 'contributions' ? (
           contributions.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '2.5rem 0' }}>No contribution pledges recorded yet.</p>
+            <p style={{ color: 'var(--m3-muted)', textAlign: 'center', padding: '2.5rem 0' }}>No contribution pledges recorded yet.</p>
           ) : (
-            <div style={{ display: 'grid', gap: '0.9rem' }}>
+            <div style={{ display: 'grid', gap: '12px' }}>
               {contributions.map((c) => (
-                <div key={c.id} style={{ padding: '1.1rem 1.25rem', border: '1px solid var(--border-light)', borderRadius: '14px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.4rem' }}>
+                <div key={c.id} style={{ padding: '16px', border: '1px solid var(--m3-outline)', borderRadius: '14px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
                     <div>
-                      <strong style={{ color: 'var(--accent-dark)', fontSize: '1rem' }}>{c.name}</strong>
-                      <span style={{ marginLeft: '0.6rem', fontSize: '0.82rem', color: 'var(--text-muted)' }}>Batch {c.batch}</span>
+                      <strong style={{ color: 'var(--m3-on-surface)', fontSize: '1rem' }}>{c.name}</strong>
+                      <span style={{ marginLeft: '8px', fontSize: '0.82rem', color: 'var(--m3-muted)' }}>Batch {c.batch}</span>
                     </div>
-                    <span style={{ padding: '4px 12px', borderRadius: '999px', background: 'rgba(197,144,72,0.15)', color: '#a37639', fontWeight: 800, fontSize: '0.9rem' }}>
+                    <span className="m3-chip m3-chip-gold">
                       ₹ {Number(c.amount).toLocaleString('en-IN')} • {c.purpose}
                     </span>
                   </div>
-                  <p style={{ margin: '0.25rem 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                  <p style={{ margin: '2px 0', fontSize: '0.84rem', color: 'var(--m3-muted)' }}>
                     {c.email} • {c.mobile} {c.receive_80g ? `• 80G Requested (PAN: ${c.pan || 'Not provided'})` : ''}
                   </p>
-                  {c.remarks && <p style={{ margin: '0.4rem 0 0', fontSize: '0.88rem', color: 'var(--text-body)' }}>Remarks: {c.remarks}</p>}
+                  {c.remarks && <p style={{ margin: '6px 0 0', fontSize: '0.88rem', color: 'var(--m3-on-surface-variant)' }}>Remarks: {c.remarks}</p>}
                 </div>
               ))}
             </div>
           )
         ) : opportunities.length === 0 ? (
-          <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '2.5rem 0' }}>No job opportunities posted yet.</p>
+          <p style={{ color: 'var(--m3-muted)', textAlign: 'center', padding: '2.5rem 0' }}>No job opportunities posted yet.</p>
         ) : (
-          <div style={{ display: 'grid', gap: '0.9rem' }}>
+          <div style={{ display: 'grid', gap: '12px' }}>
             {opportunities.map((o) => (
-              <div key={o.id} style={{ padding: '1.1rem 1.25rem', border: '1px solid var(--border-light)', borderRadius: '14px', display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'center' }}>
+              <div key={o.id} style={{ padding: '16px', border: '1px solid var(--m3-outline)', borderRadius: '14px', display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'center' }}>
                 <div>
-                  <strong style={{ color: 'var(--accent-dark)' }}>{o.title}</strong>
-                  <p style={{ margin: '2px 0 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                  <strong style={{ color: 'var(--m3-on-surface)' }}>{o.title}</strong>
+                  <p style={{ margin: '3px 0 0', fontSize: '0.84rem', color: 'var(--m3-muted)' }}>
                     {o.company} {o.location ? `• ${o.location}` : ''} • {o.type} • Posted by {o.posted_by || 'Member'}
                   </p>
                 </div>
-                <button onClick={() => handleDeleteOpportunity(o.id)} style={{ background: 'rgba(220,38,38,0.08)', color: '#dc2626', border: 'none', borderRadius: '8px', padding: '0.5rem', cursor: 'pointer' }}>
+                <button onClick={() => handleDeleteOpportunity(o.id)} className="m3-icon-btn m3-icon-btn-danger" title="Delete opportunity">
                   <Trash2 size={15} />
                 </button>
               </div>
