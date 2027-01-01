@@ -13,6 +13,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [infoMsg, setInfoMsg] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
   const { user } = useAuth();
@@ -36,6 +37,25 @@ export default function LoginPage() {
       setLoading(false);
     } else {
       router.push('/dashboard');
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    setErrorMsg('');
+    setInfoMsg('');
+    if (!email.trim()) {
+      setErrorMsg('Enter your email address first, then click Forgot password.');
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setLoading(false);
+    if (error) {
+      setErrorMsg(error.message);
+    } else {
+      setInfoMsg('Password reset link sent! Check your email inbox.');
     }
   };
 
@@ -72,6 +92,11 @@ export default function LoginPage() {
           {errorMsg && (
             <div style={{ margin: '10px 0 16px', padding: '10px 12px', borderRadius: '12px', background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.25)', color: '#b91c1c', fontSize: '13px', textAlign: 'center' }}>
               {errorMsg}
+            </div>
+          )}
+          {infoMsg && (
+            <div style={{ margin: '10px 0 16px', padding: '10px 12px', borderRadius: '12px', background: 'rgba(22,163,74,.08)', border: '1px solid rgba(22,163,74,.25)', color: '#15803d', fontSize: '13px', textAlign: 'center' }}>
+              {infoMsg}
             </div>
           )}
 
@@ -111,6 +136,13 @@ export default function LoginPage() {
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-muted)', userSelect: 'none' }}>
                 <input type="checkbox" /> Remember me
               </label>
+              <button
+                type="button"
+                onClick={handleForgotPassword}
+                style={{ background: 'none', border: 'none', padding: 0, color: 'var(--primary-color)', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
+              >
+                Forgot password?
+              </button>
             </div>
 
             <button type="submit" disabled={loading} className="auth-btn">

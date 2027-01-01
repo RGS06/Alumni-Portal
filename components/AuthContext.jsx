@@ -78,12 +78,17 @@ export function AuthProvider({ children }) {
 
     initialize();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, newSession) => {
       // TOKEN_REFRESHED fires after refreshSession() — ensure user is updated
       setSession(newSession);
       const currentUser = newSession?.user ?? null;
       setUser(currentUser);       // ← this re-triggers isComplete with fresh metadata
       
+      if (event === 'PASSWORD_RECOVERY' && typeof window !== 'undefined' && window.location.pathname !== '/reset-password') {
+        window.location.href = '/reset-password';
+        return;
+      }
+
       if (currentUser) {
         const prof = await fetchProfile(currentUser.id);
         setProfile(prof);
