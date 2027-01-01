@@ -39,7 +39,7 @@ export default function AlumniEducationists({ showHeader = true }) {
         )}
         
         <div style={{ marginTop: showHeader ? '3rem' : '0' }}>
-          <PhotoGallery images={images} />
+          <PhotoGallery images={images} loading={loading} />
         </div>
       </FadeIn>
     </section>

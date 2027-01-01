@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 
-export default function PhotoGallery({ images = [] }) {
+export default function PhotoGallery({ images = [], loading = false }) {
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [mounted, setMounted] = useState(false);
 
@@ -36,10 +36,35 @@ export default function PhotoGallery({ images = [] }) {
     setSelectedIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
   };
 
-  if (!images || images.length === 0) {
+  if (loading || !images || images.length === 0) {
     return (
-      <div className="text-center py-8">
-        <p style={{ color: 'var(--text-muted)' }}>No images available yet.</p>
+      <div style={{ maxWidth: '420px', margin: '2rem auto', textAlign: 'center', padding: '1.5rem 1rem' }}>
+        <div style={{
+          width: '100%',
+          height: '6px',
+          borderRadius: '9999px',
+          background: 'rgba(123, 20, 54, 0.12)',
+          overflow: 'hidden',
+          position: 'relative',
+          marginBottom: '0.85rem',
+        }}>
+          <div style={{
+            width: '45%',
+            height: '100%',
+            borderRadius: '9999px',
+            background: 'linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--primary-color))',
+            animation: 'galleryProgressSlide 1.4s ease-in-out infinite',
+          }} />
+        </div>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 600, margin: 0 }}>
+          {loading ? 'Loading gallery...' : 'Gallery updates incoming...'}
+        </p>
+        <style jsx>{`
+          @keyframes galleryProgressSlide {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(240%); }
+          }
+        `}</style>
       </div>
     );
   }
