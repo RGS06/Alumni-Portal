@@ -35,7 +35,7 @@ export default function Footer() {
             <li><Link href="/contact">Contact Us</Link></li>
             <li><Link href="/privacy">Privacy Policy</Link></li>
             <li><Link href="/terms">Terms &amp; Conditions</Link></li>
-            <li><a href="https://sode-edu.in/" target="_blank" rel="noopener noreferrer">Main SMVITM Site <ExternalLink size={14} style={{ display: 'inline-block', marginLeft: '4px' }} /></a></li>
+            <li><a href="https://smvitm.sode-edu.in/" target="_blank" rel="noopener noreferrer">Main SMVITM Site <ExternalLink size={14} style={{ display: 'inline-block', marginLeft: '4px' }} /></a></li>
           </ul>
         </div>
       </div>
