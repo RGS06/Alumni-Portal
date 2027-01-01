@@ -68,3 +68,27 @@ create policy "Users and admins can view contributions"
       and role in ('admin', 'superadmin')
     )
   );
+
+
+-- ── Admin Update / Delete Policies for Media & Submissions ──
+drop policy if exists "Admins can update media" on public.media_items;
+create policy "Admins can update media"
+  on public.media_items for update
+  using (
+    exists (
+      select 1 from public.profiles
+      where id = auth.uid()
+      and role in ('admin', 'superadmin')
+    )
+  );
+
+drop policy if exists "Admins can delete contact messages" on public.contact_messages;
+create policy "Admins can delete contact messages"
+  on public.contact_messages for delete
+  using (
+    exists (
+      select 1 from public.profiles
+      where id = auth.uid()
+      and role in ('admin', 'superadmin')
+    )
+  );

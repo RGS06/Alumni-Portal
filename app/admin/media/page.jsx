@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
-import { Upload, Trash2, Image, FileText, Link2, Plus, X, ExternalLink } from 'lucide-react';
+import { Upload, Trash2, Image, FileText, Link2, Plus, X, ExternalLink, Edit2, Save } from 'lucide-react';
 
 const MEDIA_TYPES = ['Event', 'Achievement', 'News', 'Document', 'Gallery', 'Other'];
 
@@ -110,6 +110,8 @@ export default function AdminMediaPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
   const [deleting, setDeleting] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [editSaving, setEditSaving] = useState(false);
   const [toast, setToast] = useState('');
 
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 2500); };
@@ -136,6 +138,44 @@ export default function AdminMediaPage() {
     setDeleting(null);
     showToast('Item deleted');
     fetchItems();
+  };
+
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+    if (!editing || !editing.title.trim()) return;
+    setEditSaving(true);
+    try {
+      let fileUrl = editing.url?.trim() || null;
+      if (editing.newFile) {
+        const ext = editing.newFile.name.split('.').pop();
+        const path = `media/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from('alumni-media')
+          .upload(path, editing.newFile, { upsert: true, contentType: editing.newFile.type });
+        if (uploadError) throw uploadError;
+        const { data: { publicUrl } } = supabase.storage.from('alumni-media').getPublicUrl(path);
+        fileUrl = publicUrl;
+      }
+
+      const { error } = await supabase
+        .from('media_items')
+        .update({
+          title: editing.title.trim(),
+          description: editing.description?.trim() || null,
+          type: editing.type,
+          url: fileUrl,
+        })
+        .eq('id', editing.id);
+
+      if (error) throw error;
+      setEditing(null);
+      showToast('Media item updated');
+      fetchItems();
+    } catch (err) {
+      showToast(`Update failed: ${err.message}`);
+    } finally {
+      setEditSaving(false);
+    }
   };
 
   const typeColors = { Event: '#7B1436', Achievement: '#C59048', News: '#122147', Document: '#2563eb', Gallery: '#059669', Other: '#6b7280' };
@@ -226,6 +266,11 @@ export default function AdminMediaPage() {
                           color: 'var(--text-muted)', textDecoration: 'none'
                         }}><ExternalLink size={12} /></a>
                       )}
+                      <button onClick={() => setEditing({ ...item, description: item.description || '', url: item.url || '', newFile: null })} title="Edit" style={{
+                        width: '28px', height: '28px', borderRadius: '7px', border: 'none',
+                        background: 'rgba(18,33,71,0.08)', color: 'var(--accent-dark)',
+                        cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      }}><Edit2 size={12} /></button>
                       <button onClick={() => handleDelete(item)} disabled={deleting === item.id} style={{
                         width: '28px', height: '28px', borderRadius: '7px', border: 'none',
                         background: 'rgba(220,38,38,0.09)', color: '#dc2626',
@@ -237,6 +282,50 @@ export default function AdminMediaPage() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {editing && (
+        <div
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(6px)', zIndex: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}
+          onClick={(e) => { if (e.target === e.currentTarget) setEditing(null); }}
+        >
+          <div style={{ background: 'white', borderRadius: '20px', maxWidth: '520px', width: '100%', padding: '1.75rem', position: 'relative' }}>
+            <button onClick={() => setEditing(null)} style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
+              <X size={20} />
+            </button>
+            <h3 style={{ margin: '0 0 1.25rem', color: 'var(--accent-dark)' }}>Edit Media Item</h3>
+            <form onSubmit={handleUpdate} style={{ display: 'grid', gap: '1rem' }}>
+              <div>
+                <label style={labelStyle}>Title *</label>
+                <input required value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} style={inputStyle} />
+              </div>
+              <div>
+                <label style={labelStyle}>Type</label>
+                <select value={editing.type} onChange={(e) => setEditing({ ...editing, type: e.target.value })} style={inputStyle}>
+                  {MEDIA_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </div>
+              <div>
+                <label style={labelStyle}>Description</label>
+                <textarea rows={3} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} style={{ ...inputStyle, fontFamily: 'var(--font-body)' }} />
+              </div>
+              <div>
+                <label style={labelStyle}>Replace File (Optional)</label>
+                <input type="file" accept="image/*,video/*,.pdf,.doc,.docx" onChange={(e) => setEditing({ ...editing, newFile: e.target.files[0] || null })} style={{ ...inputStyle, padding: '8px' }} />
+              </div>
+              <div>
+                <label style={labelStyle}>URL</label>
+                <input value={editing.url} onChange={(e) => setEditing({ ...editing, url: e.target.value })} placeholder="https://..." style={inputStyle} />
+              </div>
+              <button type="submit" disabled={editSaving} style={{
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                background: 'var(--primary-color)', color: 'white', border: 'none', padding: '0.8rem', borderRadius: '10px', fontWeight: 700, cursor: 'pointer',
+              }}>
+                <Save size={16} /> {editSaving ? 'Saving...' : 'Save Changes'}
+              </button>
+            </form>
+          </div>
         </div>
       )}
     </div>

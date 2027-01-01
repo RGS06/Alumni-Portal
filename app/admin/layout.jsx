@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import AdminRoute from '../../components/AdminRoute';
 import {
   LayoutDashboard, Users, BookOpen, MessageSquare,
-  Image, Settings, ChevronRight, Menu, X, Shield
+  Image, Inbox, ChevronRight, Menu, X, Shield
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { label: 'Spotlights',   href: '/admin/spotlights',  icon: Image },
   { label: 'Moderation',   href: '/admin/moderation',  icon: MessageSquare },
   { label: 'Media',        href: '/admin/media',       icon: Image },
+  { label: 'Submissions',  href: '/admin/submissions', icon: Inbox },
 ];
 
 function AdminSidebar({ collapsed, setCollapsed }) {

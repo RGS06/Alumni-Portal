@@ -1,8 +1,9 @@
 'use client';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../components/AuthContext';
-import { Users, MessageSquare, BookOpen, Trophy, Cake, TrendingUp, Activity, ArrowUpRight } from 'lucide-react';
+import { Users, MessageSquare, BookOpen, Trophy, Cake, Image as ImageIcon, Activity, ArrowUpRight, Inbox } from 'lucide-react';
 
 function StatCard({ label, value, icon: Icon, color, sub }) {
   return (
@@ -124,11 +125,35 @@ export default function AdminOverview() {
       </div>
 
       {/* Stats Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1.25rem', marginBottom: '2.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
         <StatCard label="Total Alumni" value={loading ? '...' : stats.alumni} icon={Users} color="#7B1436" />
         <StatCard label="Forum Posts" value={loading ? '...' : stats.posts} icon={MessageSquare} color="#122147" />
         <StatCard label="Hall of Fame" value={loading ? '...' : stats.hofCount} icon={Trophy} color="#C59048" />
         <StatCard label="Birthdays Today" value={loading ? '...' : stats.bdToday} icon={Cake} color="#e06c2a" sub={stats.bdToday > 0 ? '🎉 Celebrate!' : ''} />
+      </div>
+
+      {/* Quick Management Shortcuts */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2.5rem' }}>
+        {[
+          { label: 'Upload Spotlights', href: '/admin/spotlights', icon: ImageIcon, desc: 'Visits & Educationists' },
+          { label: 'Media & Events', href: '/admin/media', icon: BookOpen, desc: 'Gallery, News & Docs' },
+          { label: 'Submissions', href: '/admin/submissions', icon: Inbox, desc: 'Messages, Giving & Jobs' },
+          { label: 'Manage Alumni', href: '/admin/alumni', icon: Users, desc: 'Profiles & Hall of Fame' },
+        ].map(({ label, href, icon: Icon, desc }) => (
+          <Link key={href} href={href} style={{
+            background: 'white', borderRadius: '16px', padding: '1.1rem 1.25rem',
+            border: '1px solid rgba(0,0,0,0.06)', boxShadow: '0 4px 16px rgba(0,0,0,0.03)',
+            display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none',
+          }}>
+            <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(123,20,54,0.08)', color: 'var(--primary-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Icon size={18} />
+            </div>
+            <div>
+              <p style={{ margin: 0, fontWeight: 700, color: 'var(--accent-dark)', fontSize: '0.92rem' }}>{label}</p>
+              <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-muted)' }}>{desc}</p>
+            </div>
+          </Link>
+        ))}
       </div>
 
       {/* Recent Signups */}
