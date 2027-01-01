@@ -200,11 +200,16 @@ export default function DirectoryPage() {
                 return (
                   <div key={person.id} className="alumni-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                     <div>
-                      <div style={{ position: 'relative', width: '96px', height: '96px', margin: '0 auto 1.25rem auto' }}>
+                      <div style={{ position: 'relative', width: '96px', height: '96px', margin: '0 auto 1.25rem auto', borderRadius: '50%', overflow: 'hidden', border: '3px solid var(--secondary-color)', background: '#fff' }}>
                         <img
                           src={avatarSrc}
                           alt={person.full_name}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%', border: '3px solid var(--secondary-color)', background: '#fff' }}
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                            transform: person.avatar_url ? 'none' : 'scale(1.32)',
+                          }}
                         />
                         {person.is_hall_of_fame && (
                           <span title="Hall of Fame" style={{
@@ -326,11 +331,18 @@ export default function DirectoryPage() {
             </button>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-              <img
-                src={selectedProfile.avatar_url || getDefaultAvatar(selectedProfile.full_name)}
-                alt={selectedProfile.full_name}
-                style={{ width: '64px', height: '64px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--secondary-color)' }}
-              />
+              <div style={{ width: '64px', height: '64px', borderRadius: '50%', overflow: 'hidden', border: '2px solid var(--secondary-color)', flexShrink: 0 }}>
+                <img
+                  src={selectedProfile.avatar_url || getDefaultAvatar(selectedProfile.full_name)}
+                  alt={selectedProfile.full_name}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    transform: selectedProfile.avatar_url ? 'none' : 'scale(1.32)',
+                  }}
+                />
+              </div>
               <div>
                 <h3 style={{ margin: '0 0 0.25rem', fontSize: '1.35rem', color: 'var(--accent-dark)' }}>{selectedProfile.full_name}</h3>
                 <p style={{ margin: 0, color: 'var(--primary-color)', fontWeight: 700, fontSize: '0.88rem', textTransform: 'capitalize' }}>
