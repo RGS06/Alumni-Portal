@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { supabase } from '../lib/supabaseClient';
 import FadeIn from './ui/FadeIn';
 
 const EXECUTIVE_OFFICERS = [
@@ -90,6 +91,40 @@ const FACULTY_COORDINATORS = [
 
 export default function AssociationLeadership() {
   const [activeTab, setActiveTab] = useState('core');
+  const [dbMembers, setDbMembers] = useState([]);
+
+  useEffect(() => {
+    const fetchMembers = async () => {
+      const { data, error } = await supabase
+        .from('association_members')
+        .select('*')
+        .in('category', ['executive', 'advisory', 'board', 'faculty'])
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: true });
+
+      if (!error && data) {
+        setDbMembers(data);
+      }
+    };
+    fetchMembers();
+  }, []);
+
+  const mapByCategory = (cat, fallback) => {
+    const rows = dbMembers.filter((m) => m.category === cat);
+    if (rows.length === 0) return fallback;
+    return rows.map((m) => ({
+      name: m.name,
+      role: m.role || '',
+      title: m.title || '',
+      organization: m.organization || '',
+      image: m.image_url || '',
+    }));
+  };
+
+  const executives = mapByCategory('executive', EXECUTIVE_OFFICERS);
+  const advisory = mapByCategory('advisory', ADVISORY_BOARD);
+  const board = mapByCategory('board', BOARD_MEMBERS);
+  const faculty = mapByCategory('faculty', FACULTY_COORDINATORS);
 
   useEffect(() => {
     let interval;
@@ -160,7 +195,7 @@ export default function AssociationLeadership() {
               gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', 
               gap: '1.75rem'
             }}>
-              {EXECUTIVE_OFFICERS.map((officer) => (
+              {executives.map((officer) => (
                 <div key={officer.name} style={{ 
                   background: 'var(--white)', 
                   borderRadius: '16px', 
@@ -242,7 +277,7 @@ export default function AssociationLeadership() {
                 msOverflowStyle: 'none'
               }}
             >
-              {ADVISORY_BOARD.map((member, index) => (
+              {advisory.map((member, index) => (
                 <div key={index} style={{
                   width: '320px',
                   flexShrink: 0,
@@ -281,7 +316,7 @@ export default function AssociationLeadership() {
                 msOverflowStyle: 'none'
               }}
             >
-              {BOARD_MEMBERS.map((member, index) => (
+              {board.map((member, index) => (
                 <div key={index} style={{
                   width: '320px',
                   flexShrink: 0,
@@ -320,7 +355,7 @@ export default function AssociationLeadership() {
                 msOverflowStyle: 'none'
               }}
             >
-              {FACULTY_COORDINATORS.map((member, index) => (
+              {faculty.map((member, index) => (
                 <div key={index} style={{
                   width: '320px',
                   flexShrink: 0,

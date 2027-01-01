@@ -8,12 +8,13 @@ import { useAuth } from '../../components/AuthContext';
 import './admin-m3.css';
 import {
   LayoutDashboard, Users, BookOpen, MessageSquare,
-  Image as ImageIcon, Inbox, ArrowLeft, Menu, X, Shield, PanelLeftClose, PanelLeftOpen
+  Image as ImageIcon, Inbox, Award, ArrowLeft, Menu, X, Shield, PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 
 const NAV_ITEMS = [
   { label: 'Overview',        href: '/admin',             icon: LayoutDashboard },
   { label: 'Alumni Profiles', href: '/admin/alumni',      icon: Users },
+  { label: 'Leadership',      href: '/admin/leadership',  icon: Award },
   { label: 'Yearbook',        href: '/admin/yearbook',    icon: BookOpen },
   { label: 'Spotlights',      href: '/admin/spotlights',  icon: ImageIcon },
   { label: 'Moderation',      href: '/admin/moderation',  icon: MessageSquare },

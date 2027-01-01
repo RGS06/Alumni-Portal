@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../components/AuthContext';
 import {
   Users, MessageSquare, BookOpen, Trophy, Cake,
-  Image as ImageIcon, Activity, ArrowUpRight, Inbox, Plus
+  Image as ImageIcon, Activity, ArrowUpRight, Inbox, Plus, Award
 } from 'lucide-react';
 
 function StatCard({ label, value, icon: Icon, color, bg, sub, href }) {
@@ -152,6 +152,7 @@ export default function AdminOverview() {
       {/* Quick Actions */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '24px' }}>
         {[
+          { label: 'Leadership', href: '/admin/leadership', icon: Award, desc: 'Coordinator & committee' },
           { label: 'Spotlights Manager', href: '/admin/spotlights', icon: ImageIcon, desc: 'Upload visits & educationists' },
           { label: 'Media & Events', href: '/admin/media', icon: BookOpen, desc: 'Gallery, news & documents' },
           { label: 'Submissions', href: '/admin/submissions', icon: Inbox, desc: 'Messages, giving & jobs' },
