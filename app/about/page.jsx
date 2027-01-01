@@ -72,10 +72,10 @@ export default function AboutPage() {
           {/* Coordinator Card */}
           <div style={{ background: 'var(--white)', padding: '2rem', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: '2rem', maxWidth: '800px', margin: '0 auto', flexWrap: 'wrap', justifyContent: 'center' }}>
              <div style={{ position: 'relative', width: '120px', height: '120px', flexShrink: 0 }}>
-               <Image src="https://sode-edu.in/smvitm/wp-content/uploads/2015/02/RAVIPRABHA-CHEM.jpg" alt="Dr. Raviprabha K." fill style={{ objectFit: 'cover', borderRadius: '50%', border: '4px solid var(--secondary-color)', boxShadow: '0 8px 24px rgba(197,144,72,0.2)' }} />
+               <Image src="https://sode-edu.in/smvitm/wp-content/uploads/2026/05/Mr.-GANESH-U-G.webp" alt="Mr. Ganesh U. G." fill style={{ objectFit: 'cover', borderRadius: '50%', border: '4px solid var(--secondary-color)', boxShadow: '0 8px 24px rgba(197,144,72,0.2)' }} />
              </div>
              <div style={{ flex: '1', minWidth: '300px', textAlign: 'left' }}>
-               <h3 style={{ fontSize: '1.75rem', marginBottom: '0.25rem', color: 'var(--primary-color)' }}>Dr. Raviprabha K.</h3>
+               <h3 style={{ fontSize: '1.75rem', marginBottom: '0.25rem', color: 'var(--primary-color)' }}>Mr. Ganesh U. G.</h3>
                <span style={{ display: 'inline-block', background: 'rgba(18, 33, 71, 0.08)', color: 'var(--accent-dark)', padding: '0.35rem 1rem', borderRadius: '20px', fontWeight: 600, fontSize: '0.9rem', marginBottom: '1rem' }}>Institutional Alumni Coordinator</span>
                <p style={{ margin: 0, color: 'var(--text-body)', textAlign: 'justify', fontSize: '1.05rem' }}>Directing the complete lifecycle of alumni engagement at SMVITM, ensuring strategic goals are met across all technical departments with utmost dedication.</p>
              </div>

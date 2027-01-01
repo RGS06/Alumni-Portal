@@ -82,7 +82,10 @@ export default function Navbar() {
           <div className="mobile-actions">
             {user ? (
               <>
-                <Link href="/dashboard" className="nav-link" style={{ fontWeight: 600, color: 'var(--primary-color)' }}>Keep Track</Link>
+                {['admin','superadmin'].includes(profile?.role || user?.user_metadata?.role) && (
+                  <Link href="/admin" className="nav-link" style={{ fontWeight: 700, color: 'var(--secondary-color)' }}>Admin</Link>
+                )}
+                <Link href="/dashboard" className="nav-link" style={{ fontWeight: 600, color: 'var(--primary-color)' }}>Dashboard</Link>
                 <button 
                   className="btn-outline" 
                   onClick={handleLogout}

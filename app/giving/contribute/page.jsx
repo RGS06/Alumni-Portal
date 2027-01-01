@@ -1,11 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { supabase } from '../../../lib/supabaseClient';
+import { useAuth } from '../../../components/AuthContext';
 import FadeIn from '../../../components/ui/FadeIn';
 import { ShieldCheck, CreditCard, FileText, Heart, Info, ArrowLeft, CheckCircle2, Trophy } from 'lucide-react';
 import Link from 'next/link';
 
 export default function ContributePage() {
+  const { user } = useAuth();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -20,9 +23,34 @@ export default function ContributePage() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
+    setErrorMsg('');
+
+    const { error } = await supabase.from('contributions').insert({
+      user_id: user?.id || null,
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      mobile: formData.mobile.trim(),
+      department: formData.department.trim() || null,
+      batch: formData.batch.trim(),
+      amount: Number(formData.amount),
+      purpose: formData.purpose,
+      pan: formData.pan.trim() || null,
+      receive_80g: formData.receive80G,
+      remarks: formData.remarks.trim() || null,
+    });
+
+    setSubmitting(false);
+    if (error) {
+      setErrorMsg('Could not record your contribution details. Please check your entries and try again.');
+      return;
+    }
+
     setSubmitted(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -364,14 +392,18 @@ export default function ContributePage() {
               </div>
 
               <div style={{ textAlign: 'center' }}>
-                <button type="submit" formNoValidate className="btn-primary large" style={{ width: '100%', padding: '1.1rem', fontSize: '1.05rem', letterSpacing: '0.5px' }}>
-                  Review &amp; Continue to Payment <ArrowLeft size={18} style={{ transform: 'rotate(180deg)' }} />
+                {errorMsg && (
+                  <p style={{ color: '#dc2626', background: 'rgba(220,38,38,0.08)', padding: '0.75rem 1rem', borderRadius: '10px', fontSize: '0.88rem', marginBottom: '1rem' }}>
+                    {errorMsg}
+                  </p>
+                )}
+                <button type="submit" disabled={submitting} className="btn-primary large" style={{ width: '100%', padding: '1.1rem', fontSize: '1.05rem', letterSpacing: '0.5px' }}>
+                  {submitting ? 'Saving Details...' : 'Review & Continue to Payment'} <ArrowLeft size={18} style={{ transform: 'rotate(180deg)' }} />
                 </button>
                 <p style={{ marginTop: '1.25rem', fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
                   By clicking continue, you agree to our{' '}
-                  <span style={{ color: 'var(--primary-color)', cursor: 'pointer', fontWeight: 600 }}>Refund Policy</span> and{' '}
-                  <span style={{ color: 'var(--primary-color)', cursor: 'pointer', fontWeight: 600 }}>Terms of Service</span>.
-                  {' '}Your IP address and session data are logged for security.
+                  <Link href="/terms" style={{ color: 'var(--primary-color)', fontWeight: 600, textDecoration: 'none' }}>Terms &amp; Conditions</Link> and{' '}
+                  <Link href="/privacy" style={{ color: 'var(--primary-color)', fontWeight: 600, textDecoration: 'none' }}>Privacy Policy</Link>.
                 </p>
               </div>
 
