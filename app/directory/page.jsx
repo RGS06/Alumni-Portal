@@ -41,15 +41,18 @@ export default function DirectoryPage() {
       const [profRes, ybRes] = await Promise.all([
         supabase
           .from('profiles')
-          .select('id, full_name, department, batch, role, company, job_title, location, bio, avatar_url, linkedin_url, is_hall_of_fame')
+          .select('*')
           .order('full_name', { ascending: true }),
         supabase
           .from('yearbook_entries')
-          .select('id, full_name, department, batch, company, job_title, location, linkedin_url, is_hall_of_fame')
+          .select('*')
           .order('batch', { ascending: false })
           .order('full_name', { ascending: true })
           .limit(2000),
       ]);
+
+      if (profRes.error) console.warn('Directory profiles fetch error:', profRes.error.message);
+      if (ybRes.error) console.warn('Directory yearbook_entries fetch error:', ybRes.error.message);
 
       const merged = [];
       const seen = new Set();
@@ -166,7 +169,7 @@ export default function DirectoryPage() {
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
           <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 600 }}>
-            {loading ? 'Loading directory...' : `Showing ${paginated.length} of ${filtered.length} members`}
+            {loading ? 'Loading directory...' : `Showing ${paginated.length} of ${filtered.length} matching (${profiles.length} total)`}
           </p>
           {(search || batchFilter !== 'all' || deptFilter !== 'all' || roleFilter !== 'all') && (
             <button onClick={resetFilters} style={{ background: 'none', border: 'none', color: 'var(--primary-color)', fontWeight: 700, cursor: 'pointer', fontSize: '0.88rem' }}>
